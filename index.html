@@ -44,7 +44,7 @@ h2{font-family:Georgia,serif;font-size:clamp(1.8rem,5.5vw,2.6rem);font-weight:70
 <body>
 <canvas id="fw"></canvas>
 <canvas id="snow"></canvas>
-<audio id="bg" src="music.mp3" loop preload="auto"></audio>
+<audio id="bg" loop preload="auto"></audio>
 <button id="mute">🔊</button>
 
 <div class="intro" id="intro">
@@ -60,7 +60,7 @@ h2{font-family:Georgia,serif;font-size:clamp(1.8rem,5.5vw,2.6rem);font-weight:70
     <div class="orn">✦ ✦ ✦</div>
     <div class="pf" id="pf">
       <div class="pr"></div>
-      <img id="photo" src="photo.jpg" alt="">
+      <img id="photo" alt="">
       <div class="em">🎄</div>
     </div>
     <h2>С Новым годом!</h2>
@@ -81,10 +81,10 @@ var R=Math.random;
 function rnd(a,b){return a+R()*(b-a)}
 function pick(a){return a[Math.floor(R()*a.length)]}
 
-// PHOTO
+// PHOTO (автоматты түрде photo.jpg және photo.jpg.jpg екеуін де іздейді)
 var pf=document.getElementById('pf'),photo=document.getElementById('photo');
-var cands=['photo.jpg','photo.jpeg','photo.png','photo.webp'],ci=0;
-function loadP(){if(ci>=cands.length){pf.classList.remove('has');return}photo.src=cands[ci++];pf._n=ci}
+var cands=['photo.jpg','photo.jpg.jpg','photo.jpeg','photo.jpeg.jpeg','photo.png','photo.webp'],ci=0;
+function loadP(){if(ci>=cands.length){pf.classList.remove('has');return}photo.src=cands[ci++]}
 photo.onload=function(){if(photo.naturalWidth>0)pf.classList.add('has')};
 photo.onerror=function(){loadP()};
 loadP();
@@ -200,11 +200,16 @@ function startSynth(){
  if(!synthT)synthT=setInterval(sched,120);
 }
 var bg=document.getElementById('bg');
+var triedMusic2=false;
+bg.addEventListener('error',function(){
+ if(!triedMusic2){triedMusic2=true;bg.src='music.mp3.mp3';bg.load();}
+});
+bg.src='music.mp3';
 function startMusic(){
- if(bg){bg.volume=1;bg.muted=muted;var p=bg.play();
-  if(p&&p.then)p.then(function(){useUser=true}).catch(function(){useUser=false;startSynth()});
-  else useUser=true;
- }else startSynth();
+ bg.volume=1;bg.muted=muted;
+ var p=bg.play();
+ if(p&&p.then)p.then(function(){useUser=true}).catch(function(){useUser=false;startSynth()});
+ else useUser=true;
 }
 
 // CANVAS
